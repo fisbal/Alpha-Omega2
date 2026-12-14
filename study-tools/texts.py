@@ -43,8 +43,12 @@ def fix_darby(t):
     t=t.replace('–','—').replace('‏','')
     t=re.sub(r'\s*([:;!?])',r' \1',t)
     return re.sub(r'\s+',' ',t).strip()
+def _renumber(book,ch,c):
+    # Darby (French) joins 2 Corinthians 13:12-13 into one verse; split it to match the other three.
+    if (book,ch)==('2 Corinthians',13) and len(c['darby'])==13:
+        d=c['darby']; a,b=d[12].split('. ',1); d[14]=d[13]; d[12]=a+'.'; d[13]=b
 def verses(book,ch):
-    c=chapter(book,ch); ns=sorted(c['kjv'])
+    c=chapter(book,ch); _renumber(book,ch,c); ns=sorted(c['kjv'])
     prob=[k for k in c if sorted(c[k])!=ns]
     out=[dict(n=n,text=c['kjv'][n],text_fr=fix_lsg(c['lsg'].get(n,'')),text2=c['web'].get(n,''),text2_fr=fix_darby(c['darby'].get(n,''))) for n in ns]
     return out,prob
