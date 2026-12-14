@@ -13,7 +13,12 @@ def _web(book): return json.load(open(R+'web/node_modules/world-english-bible/js
 def clean(t):
     t=t.replace('’',"'").replace('‘',"'").replace(' ',' ').replace(' ',' ')
     return re.sub(r'\s+',' ',t).strip()
-def kjv(book,ch): return {v['verse']:clean(v['text']) for v in _sm('KJV')[num(book)-1]['chapters'][ch-1]['verses']}
+SUBSCR=re.compile(r'^(.*\bAmen\.)\s+(The |Written |Unto |To |It was |<).*$')
+def kjv(book,ch):
+    d={v['verse']:clean(v['text']) for v in _sm('KJV')[num(book)-1]['chapters'][ch-1]['verses']}
+    last=max(d); m=SUBSCR.match(d[last])   # drop the KJV subscription printed after the final Amen of a letter
+    if m: d[last]=m.group(1)
+    return d
 def darby(book,ch): return {v['verse']:clean(v['text']) for v in _sm('FreJND')[num(book)-1]['chapters'][ch-1]['verses']}
 def lsg(book,ch):
     for b in _lsg().iter('book'):
